@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Information Management - AMS</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/" class="home-btn">Home</a>
+  <div class="topbar-inner">
+    <div class="brand-title">Flight Information Management</div>
+    <div class="brand-subtitle">Airport Management System</div>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <h1 class="page-title">Flight Management Center</h1>
+  <p class="page-subtitle">Add · Update · View All Flight Information</p>
+
+  <div class="apple-card">
+    <h2>Flight Registration / Update</h2>
+    <form id="flight-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:900px;margin:0 auto;">
+      <label style="display:flex;flex-direction:column;gap:8px;">
+        <span style="font-weight:600;">Flight Number <span style="color:#d70015;">*</span></span>
+        <input type="text" class="form-control" name="flightNumber" placeholder="e.g. CA1831" required>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px;">
+        <span style="font-weight:600;">Airline</span>
+        <input type="text" class="form-control" name="airline" placeholder="e.g. Air China" value="Air China">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px;">
+        <span style="font-weight:600;">Departure <span style="color:#d70015;">*</span></span>
+        <input type="text" class="form-control" name="departure" placeholder="e.g. Beijing" required>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px;">
+        <span style="font-weight:600;">Arrival <span style="color:#d70015;">*</span></span>
+        <input type="text" class="form-control" name="arrival" placeholder="e.g. Shanghai" required>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px;">
+        <span style="font-weight:600;">Gate</span>
+        <input type="text" class="form-control" name="gate" placeholder="e.g. A12">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:8px;">
+        <span style="font-weight:600;">Departure Time</span>
+        <input type="text" class="form-control" name="time" placeholder="14:30">
+      </label>
+      <div style="grid-column:1/-1;display:flex;justify-content:center;margin-top:20px;">
+        <button type="submit" class="btn-primary" style="padding:18px 60px;font-size:20px;">Submit Flight Info</button>
+      </div>
+    </form>
+    <div id="message" style="text-align:center;margin-top:24px;font-size:18px;font-weight:600;opacity:0.7;"></div>
+  </div>
+
+  <div class="apple-card">
+    <h2 style="margin-bottom:32px;">All Registered Flights</h2>
+    <div style="overflow-x:auto;">
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Flight Number</th>
+            <th>Airline</th>
+            <th>Route</th>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Gate</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="flights-tbody"></tbody>
+      </table>
+    </div>
+    <div style="text-align:center;margin-top:32px;">
+      <button id="refresh-btn" class="btn-primary">Refresh List</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/flightadmin.js"></script>
+</body>
+</html>

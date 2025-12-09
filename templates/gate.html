@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gate Assignment • Airport System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="home-btn">Home</a>
+    <div class="brand-title" style="font-size:26px; letter-spacing:-0.6px; font-weight:700;">
+      Gate Assignment
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <h1 class="page-title">Gate Assignment System</h1>
+  <p class="page-subtitle">Real-time gate allocation • Prevent double assignment</p>
+
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 36px; margin: 40px auto; max-width: 1400px;">
+
+    <!-- 航班列表 -->
+    <div class="apple-card">
+      <h2 style="font-size: 30px; font-weight: 700; margin-bottom: 24px; text-align: center;">Flights</h2>
+      <table class="records-table">
+        <thead><tr><th>ID</th><th>Flight No.</th><th>Assigned Gate</th></tr></thead>
+        <tbody id="flightsBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 登機口狀態 -->
+    <div class="apple-card">
+      <h2 style="font-size: 30px; font-weight: 700; margin-bottom: 24px; text-align: center;">Gate Status</h2>
+      <table class="records-table">
+        <thead><tr><th>Gate</th><th>Status</th></tr></thead>
+        <tbody id="gatesBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 分配操作區 -->
+    <div class="apple-card">
+      <h2 style="font-size: 30px; font-weight: 700; margin-bottom: 28px; text-align: center;">Assign Gate</h2>
+
+      <select id="flightSelect" class="form-control" style="margin-bottom: 20px; font-size: 18px;"></select>
+      <select id="gateSelect" class="form-control" style="margin-bottom: 32px; font-size: 18px;"></select>
+
+      <button id="assignBtn" class="modal-btn" style="width:100%; padding: 20px; font-size: 20px; font-weight: 600;">
+        Assign Gate
+      </button>
+
+      <div id="status" style="margin-top: 28px; text-align: center; font-size: 19px; font-weight: 600; min-height: 32px;"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="/static/gate.js"></script>
+</body>
+</html>

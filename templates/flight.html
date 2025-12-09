@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Status • Airport System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="home-btn">Home</a>
+    <div class="brand-title" style="font-size:26px; letter-spacing:-0.6px; font-weight:700;">
+      Flight Status Update
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+  <h1 class="page-title">Flight Status</h1>
+  <p class="page-subtitle">Click any row to update • Real-time synchronization</p>
+
+  <div class="apple-card">
+    <h2>Control Panel</h2>
+    <table class="admin-table">
+      <thead>
+        <tr><th>Flight Status</th><th>Route</th><th>Gate</th><th>Time</th><th>Status</th></tr>
+      </thead>
+      <tbody id="adminTable"></tbody>
+    </table>
+  </div>
+
+  <div class="apple-card">
+    <h2>Passenger Display</h2>
+    <div id="passengerList" class="passenger-list"></div>
+  </div>
+</div>
+
+<!-- 统一弹窗 -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(12px);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:28px;padding:44px 50px;width:90%;max-width:460px;">
+    <h3 style="font-size:28px;font-weight:700;text-align:center;margin-bottom:28px;">Update Status</h3>
+    <p style="font-size:19px;">Flight: <strong id="mFlight" style="color:#0071e3;"></strong></p>
+    <p style="font-size:19px;margin:12px 0 28px;">Route: <span id="mRoute"></span></p>
+    <select id="newStatus" style="width:100%;padding:16px;font-size:18px;border-radius:14px;border:2px solid #ddd;">
+      <option value="">– Select status –</option>
+      <option value="Scheduled">Scheduled</option>
+      <option value="Boarding">Boarding</option>
+      <option value="Delayed">Delayed</option>
+      <option value="Cancelled">Cancelled</option>
+      <option value="Departed">Departed</option>
+    </select>
+    <div style="text-align:center;margin-top:32px;">
+      <button class="modal-btn" onclick="saveStatus()">Confirm Update</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedId = null;
+  async function load() {
+    const res = await fetch('/api/flights');
+    const flights = await res.json();
+    document.getElementById('adminTable').innerHTML = flights.map(f => `
+      <tr style="cursor:pointer;" onclick="openModal(${f.id})">
+        <td style="font-weight:600;font-size:19px;">${f.number}</td>
+        <td>${f.route}</td>
+        <td style="text-align:center;font-weight:700;color:#0071e3;font-size:22px;">${f.gate}</td>
+        <td style="color:#666;">${f.time}</td>
+        <td style="text-align:center;"><span class="status ${f.status}">${f.status}</span></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('passengerList').innerHTML = flights.map(f => `
+      <div class="passenger-row">
+        <div>${f.number}</div>
+        <div>${f.route}</div>
+        <div>${f.gate}</div>
+        <div>${f.time}</div>
+        <div class="status">${f.status}</div>
+      </div>
+    `).join('');
+  }
+
+  function openModal(id) {
+    fetch('/api/flights').then(r=>r.json()).then(flights => {
+      const f = flights.find(x=>x.id===id);
+      selectedId = id;
+      document.getElementById('mFlight').textContent = f.number;
+      document.getElementById('mRoute').textContent = f.route;
+      document.getElementById('newStatus').value = f.status;
+      document.getElementById('modal').style.display = 'flex';
+    });
+  }
+
+  window.saveStatus = () => {
+    const status = document.getElementById('newStatus').value;
+    if(!status) return;
+    fetch(`/api/flights/${selectedId}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})})
+      .then(() => { document.getElementById('modal').style.display='none'; load(); });
+  };
+
+  document.getElementById('modal').onclick = e => { if(e.target===document.getElementById('modal')) document.getElementById('modal').style.display='none'; };
+
+  load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Airport Management System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title" style="font-size:24px; letter-spacing:-0.5px;">
+      Airport Management System
+    </div>
+  </div>
+</header>
+
+<div class="login-container">
+  <h1 class="login-title">Welcome Back</h1>
+  <p class="login-subtitle">Sign in to access the control center</p>
+
+  <div class="login-card">
+    <form id="loginForm" class="login-form">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-control"
+          placeholder="Enter your username"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+        >
+      </div>
+
+      <div id="errorMessage" class="error-message"></div>
+
+      <button type="submit" class="login-btn">Sign In</button>
+    </form>
+  </div>
+
+  <div style="text-align:center; color:#888; font-size:15px; margin-top:40px;">
+    <p>Demo Accounts:</p>
+    <div style="display:flex; justify-content:center; gap:40px; margin-top:12px;">
+      <div>
+        <div style="font-weight:600; color:#000;">staff / staff123</div>
+        <div style="font-size:13px; opacity:0.7;">Standard Staff</div>
+      </div>
+      <div>
+        <div style="font-weight:600; color:#000;">admin / admin123</div>
+        <div style="font-size:13px; opacity:0.7;">Administrator</div>
+      </div>
+      <div>
+        <div style="font-weight:600; color:#000;">manager / manager123</div>
+        <div style="font-size:13px; opacity:0.7;">Manager</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const errorElement = document.getElementById('errorMessage');
+    const loginBtn = document.querySelector('.login-btn');
+
+    // 清空错误信息
+    errorElement.style.display = 'none';
+
+    // 先检查是否已经登录
+    checkAuthStatus();
+
+    async function checkAuthStatus() {
+        try {
+            const response = await fetch('/api/check_auth');
+            const data = await response.json();
+
+            if (data.authenticated) {
+                // 已经登录，跳转到主页
+                window.location.href = '/';
+            }
+        } catch (error) {
+            console.log('Not authenticated, showing login form');
+        }
+    }
+
+    loginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        // 验证输入
+        if (!username || !password) {
+            showError('Please enter both username and password');
+            return;
+        }
+
+        // 显示加载状态
+        const originalText = loginBtn.textContent;
+        loginBtn.textContent = 'Signing in...';
+        loginBtn.disabled = true;
+        errorElement.style.display = 'none';
+
+        try {
+            // 注意：这里必须是 '/login' 不是 '/losin'
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                // 登录成功
+                loginBtn.textContent = '✓ Success!';
+                loginBtn.style.background = '#007c00';
+
+                // 等待500ms后跳转
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 500);
+            } else {
+                // 登录失败
+                showError(data.message || 'Login failed. Please try again.');
+                loginBtn.textContent = originalText;
+                loginBtn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            showError('Network error. Please check your connection.');
+            loginBtn.textContent = originalText;
+            loginBtn.disabled = false;
+        }
+    });
+
+    function showError(message) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+    }
+
+    // 按Enter键提交表单
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            loginForm.dispatchEvent(new Event('submit'));
+        }
+    });
+});
+</script>

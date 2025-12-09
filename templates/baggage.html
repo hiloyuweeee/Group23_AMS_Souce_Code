@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baggage Management - AMS</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/" class="home-btn">Home</a>
+  <div class="topbar-inner">
+    <div class="brand-title">Baggage Management</div>
+    <div class="brand-subtitle">Airport Management System</div>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <h1 class="page-title">Baggage Dashboard</h1>
+  <p class="page-subtitle">Real-time Baggage Tracking · Exceptions · Screening</p>
+
+  <!-- KPI 卡片 -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:32px; margin-bottom:60px;">
+    <div class="apple-card" id="total-bags">
+      <h2 class="card-title">Total Bags</h2>
+      <div class="card-value">0</div>
+      <div class="card-footer">Checked-in today</div>
+    </div>
+
+    <div class="apple-card" id="bags-in-transit">
+      <h2 class="card-title">Bags in Transit</h2>
+      <div class="card-value">0</div>
+      <div class="card-footer">Currently moving</div>
+    </div>
+
+    <div class="apple-card" id="exceptions-count">
+      <h2 class="card-title">Exceptions</h2>
+      <div class="card-value">0</div>
+      <div class="card-footer">Active alerts</div>
+    </div>
+  </div>
+
+  <!-- 佈局：搜尋 + 航班列表 -->
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px; margin-bottom:60px;">
+
+    <!-- 搜尋面板 -->
+    <div class="apple-card">
+      <h2>Bag Search</h2>
+      <div style="display:flex; gap:16px; margin-top:24px;">
+        <input type="text" id="bag-search-input" class="form-control" placeholder="Enter bag tag or PNR">
+        <button id="bag-search-btn" class="btn-primary">Search</button>
+      </div>
+      <div id="bag-search-result" style="margin-top:24px; min-height:120px; text-align:center; color:#888;"></div>
+    </div>
+
+    <!-- 航班列表 -->
+    <div class="apple-card">
+      <h2>Flights</h2>
+      <table class="records-table" id="flights-table">
+        <thead>
+          <tr>
+            <th>Flight</th>
+            <th>Route</th>
+            <th>Status</th>
+            <th>Bags</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 異常 + 篩檢 -->
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px;">
+
+    <div class="apple-card">
+      <h2>Baggage Exceptions</h2>
+      <table class="records-table" id="exceptions-table">
+        <thead>
+          <tr>
+            <th>Tag ID</th>
+            <th>Reason</th>
+            <th>Last Seen</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="apple-card">
+      <h2>Screening Events</h2>
+      <table class="records-table" id="screening-table">
+        <thead>
+          <tr>
+            <th>Tag ID</th>
+            <th>Level</th>
+            <th>Status</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/baggage.js"></script>
+</body>
+</html>

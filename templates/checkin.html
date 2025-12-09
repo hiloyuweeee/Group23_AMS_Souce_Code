@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passenger Check-In • Airport System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="home-btn">Home</a>
+    <div class="brand-title" style="font-size:26px; letter-spacing:-0.6px; font-weight:700;">
+      Passenger Check-In
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <h1 class="page-title">Online Check-In</h1>
+  <p class="page-subtitle">Enter your information to complete check-in</p>
+
+  <div class="apple-card" style="max-width:520px; margin:0 auto 80px;">
+    <form id="checkInForm">
+      <input type="text" id="name" class="form-control" placeholder="Passenger Name (e.g. Chan Tai Man)" required style="margin-bottom:20px;">
+      <input type="text" id="flight" class="form-control" placeholder="Flight Number (e.g. CA1831)" required style="margin-bottom:20px;">
+      <input type="text" id="seat" class="form-control" placeholder="Seat Number (e.g. 12A)" required style="margin-bottom:40px;">
+      <button type="submit" class="modal-btn" style="width:100%; padding:18px; font-size:20px;">
+        Confirm Check-In
+      </button>
+    </form>
+    <div id="message" style="margin-top:32px; text-align:center; font-size:19px; font-weight:600; min-height:28px;"></div>
+  </div>
+
+  <div class="apple-card">
+    <h2 style="font-size:32px; font-weight:700; text-align:center; margin-bottom:40px;">Checked-In Passengers</h2>
+    <div id="checkedInList" class="passenger-list">
+      <div style="padding:60px; text-align:center; color:#888;">Loading...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 關鍵：使用你原本的 script.js -->
+<script src="/static/script.js"></script>
+</body>
+</html>

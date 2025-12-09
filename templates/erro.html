@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error {{ error_code }} - Airport Management System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title" style="font-size:24px; letter-spacing:-0.5px;">
+      Airport Management System
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+  <div style="text-align: center; padding: 120px 0;">
+    <h1 style="font-size: 120px; font-weight: 800; color: #000; margin-bottom: 20px;">
+      {{ error_code }}
+    </h1>
+    <h2 style="font-size: 36px; font-weight: 700; margin-bottom: 24px;">
+      {{ error_title }}
+    </h2>
+    <p style="font-size: 20px; color: #666; max-width: 600px; margin: 0 auto 48px;">
+      {{ error_message }}
+    </p>
+    <div style="display: flex; gap: 20px; justify-content: center;">
+      <a href="/" class="btn-primary" style="text-decoration: none;">
+        返回首頁
+      </a>
+      <a href="/login" class="btn-primary" style="text-decoration: none; background: #555;">
+        重新登錄
+      </a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

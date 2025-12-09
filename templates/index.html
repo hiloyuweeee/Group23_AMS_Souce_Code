@@ -1,0 +1,466 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Airport Management System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+  <style>
+    /* 主页面特有样式 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 60px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+
+    .stat-title {
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    .stat-change {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stat-change.positive {
+      color: #34c759;
+    }
+
+    .stat-change.negative {
+      color: #ff3b30;
+    }
+
+    /* 8大模块卡片 - 两行对齐摆放 */
+    .module-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); /* 每行4个 */
+      gap: 32px;
+      max-width: 1400px;
+      margin: 0 auto 60px;
+    }
+
+    .module-card {
+      background: white;
+      border-radius: 22px;
+      padding: 40px 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.03);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 220px; /* 统一卡片高度 */
+    }
+
+    .module-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+      border-color: rgba(0,0,0,0.1);
+    }
+
+    .module-card:hover::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #007aff, #5856d6);
+    }
+
+    .module-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0 0 20px;
+      color: #1d1d1f;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .module-desc {
+      font-size: 16px;
+      color: #666;
+      line-height: 1.5;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .live-status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .refresh-btn {
+      background: #000;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+
+    .refresh-btn:hover {
+      background: #333;
+      transform: translateY(-2px);
+    }
+
+    .refresh-btn:active {
+      transform: translateY(0);
+    }
+
+    .last-updated {
+      font-size: 14px;
+      color: #888;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    /* 航班状态增强样式 */
+    .flight-header {
+      display: grid;
+      grid-template-columns: 1.1fr 2fr 0.9fr 1fr 1.3fr;
+      padding: 16px 20px;
+      background: #000;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .flight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: #e8e8e8;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .empty-state {
+      padding: 60px 40px;
+      text-align: center;
+      color: #888;
+      font-size: 18px;
+      background: white;
+    }
+
+    .loading-state {
+      padding: 60px;
+      text-align: center;
+      color: #888;
+      font-size: 18px;
+      background: white;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 1200px) {
+      .page-title {
+        font-size: 48px;
+      }
+
+      /* 中等屏幕：每行3个模块 */
+      .module-cards {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      /* 小屏幕：每行2个模块 */
+      .module-cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+
+      .module-card {
+        min-height: 200px;
+        padding: 32px 24px;
+      }
+
+      .module-title {
+        font-size: 24px;
+        margin-bottom: 16px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-container {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .page-title {
+        font-size: 40px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* 手机屏幕：每行1个模块 */
+      .module-cards {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        max-width: 500px;
+      }
+
+      .module-card {
+        min-height: 180px;
+        padding: 28px 20px;
+      }
+
+      .module-title {
+        font-size: 22px;
+      }
+
+      .live-status-header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .refresh-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* 用户角色徽章 */
+    .role-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+
+    .role-admin {
+      background: linear-gradient(135deg, #ff2d55, #ff375f);
+      color: white;
+    }
+
+    .role-staff {
+      background: linear-gradient(135deg, #32d74b, #30d158);
+      color: white;
+    }
+
+    .role-manager {
+      background: linear-gradient(135deg, #007aff, #0a84ff);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingScreen" style="position:fixed; top:0; left:0; right:0; bottom:0; background:white; display:flex; justify-content:center; align-items:center; z-index:9999; flex-direction:column;">
+    <div style="width:60px; height:60px; border:4px solid #f3f3f3; border-top:4px solid #000; border-radius:50%; animation:spin 1s linear infinite; margin-bottom:20px;"></div>
+    <div style="font-size:20px; font-weight:600; color:#333;">Loading...</div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="home-btn">Dashboard</a>
+
+      <div class="brand-title" style="font-size:24px; letter-spacing:-0.5px;">
+        Airport Management System
+      </div>
+
+      <div id="userInfo" style="position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+            display: flex; align-items: center; gap: 12px;">
+        <div style="text-align: right; color: white !important;">
+          <div id="userName" style="font-weight: 600; font-size: 15px;">Welcome</div>
+          <div id="userRole" style="font-size: 13px; opacity: 0.9;"></div>
+        </div>
+        <button id="logoutBtn"
+                style="background: rgba(255,255,255,0.15); color: white; border: none;
+                       padding: 10px 20px; border-radius: 14px; cursor: pointer;
+                       font-weight: 600; font-size: 14px; transition: all 0.2s;">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-container">
+    <h1 class="page-title" style="font-size:52px; margin:40px 0 20px;">
+      Airport Control Center
+    </h1>
+    <p class="page-subtitle" style="text-align:center; color:#666; font-size:20px; margin-bottom:50px;">
+      Real-time airport operations management dashboard
+    </p>
+
+    <!-- 数据统计卡片 -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-title">TODAY'S FLIGHTS</div>
+        <div class="stat-value" id="totalFlights">0</div>
+        <div class="stat-change positive" id="flightChange">Loading...</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">PASSENGERS TODAY</div>
+        <div class="stat-value" id="totalPassengers">0</div>
+        <div class="stat-change positive" id="passengerChange">Loading...</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">BOARDING NOW</div>
+        <div class="stat-value" id="boardingFlights">0</div>
+        <div class="stat-change" id="boardingStatus">Loading...</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">CHECK-IN RATE</div>
+        <div class="stat-value" id="checkinRate">0%</div>
+        <div class="stat-change positive" id="checkinChange">Loading...</div>
+      </div>
+    </div>
+
+    <!-- 8大模块卡片（已移除所有图标） - 现在两行对齐摆放 -->
+    <div class="module-cards">
+      <!-- 第一行 -->
+      <a href="/flight" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Flight Status</h3>
+          <p class="module-desc">Real-time flight tracking, delays, arrivals and departures</p>
+        </div>
+      </a>
+
+      <a href="/checkin" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Check-In System</h3>
+          <p class="module-desc">Online and counter check-in, seat selection</p>
+        </div>
+      </a>
+
+      <a href="/gate" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Gate Assignment</h3>
+          <p class="module-desc">Dynamic gate allocation and management</p>
+        </div>
+      </a>
+
+      <a href="/security" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Security Check</h3>
+          <p class="module-desc">Passenger screening and security logs</p>
+        </div>
+      </a>
+
+      <!-- 第二行 -->
+      <a href="/baggage" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Baggage Management</h3>
+          <p class="module-desc">Baggage tracking, screening and claims</p>
+        </div>
+      </a>
+
+      <a href="/lostfound" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Lost & Found</h3>
+          <p class="module-desc">Lost item registration and claims management</p>
+        </div>
+      </a>
+
+      <a href="/flightadmin" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Flight Admin</h3>
+          <p class="module-desc">Flight information and schedule management</p>
+        </div>
+      </a>
+
+      <!-- 新增的 Boarding Verification 模块 -->
+      <a href="/boarding" style="text-decoration:none; color:inherit;">
+        <div class="module-card">
+          <h3 class="module-title">Boarding Verification</h3>
+          <p class="module-desc">Scan boarding passes and verify passenger boarding</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- 实时航班状态 -->
+    <div class="apple-card">
+      <div class="live-status-header">
+        <h2 style="font-size:32px; font-weight:700; margin:0;">Live Flight Status</h2>
+        <button class="refresh-btn" id="refreshFlightsBtn">
+          Refresh Now
+        </button>
+      </div>
+
+      <div class="flight-list">
+        <div class="flight-header">
+          <div>Flight Number</div>
+          <div>Route</div>
+          <div>Gate</div>
+          <div>Time</div>
+          <div style="text-align:center;">Status</div>
+        </div>
+        <div id="passengerList" class="passenger-list"></div>
+      </div>
+
+      <div id="lastUpdated" class="last-updated">Last updated: --:--:--</div>
+    </div>
+  </div>
+
+  <!-- 外部JS文件 -->
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>

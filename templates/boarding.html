@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boarding Verification - Airport Management System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+  <!-- 添加这个来避免 favicon 错误 -->
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+  <style>
+    /* 登机验证页面特定样式 */
+    .boarding-container {
+      display: flex;
+      gap: 40px;
+      margin-top: 30px;
+    }
+
+    .scanner-card {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .flights-card {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .barcode-input {
+      width: 100%;
+      padding: 22px 24px;
+      border-radius: 16px;
+      border: 3px solid #e0e0e0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-align: center;
+      margin: 20px 0;
+      transition: all 0.3s;
+      background: #f8f8f8;
+    }
+
+    .barcode-input:focus {
+      outline: none;
+      border-color: #000;
+      background: white;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .verify-btn {
+      width: 100%;
+      background: #000;
+      color: white;
+      border: none;
+      padding: 22px;
+      border-radius: 16px;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 30px;
+    }
+
+    .verify-btn:hover {
+      background: #333;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+    .result-container {
+      min-height: 200px;
+      padding: 30px;
+      border-radius: 20px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .result-success {
+      background: #e6f7e6;
+      border: 3px solid #007c00;
+      color: #007c00;
+    }
+
+    .result-error {
+      background: #ffeaea;
+      border: 3px solid #d70015;
+      color: #d70015;
+    }
+
+    .flight-item {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      border: 2px solid #f0f0f0;
+      transition: all 0.3s;
+    }
+
+    .flight-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border-color: #000;
+    }
+
+    .flight-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .flight-id {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a3c6e;
+    }
+
+    .flight-status {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 10px;
+      background: #f5f5f7;
+    }
+
+    .boarding-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 800;
+      color: #000;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .manual-override-btn {
+      background: #d70015;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s;
+    }
+
+    .manual-override-btn:hover {
+      background: #b30012;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <!-- 返回主页按钮 -->
+  <a href="/" class="home-btn">Home</a>
+
+  <div class="topbar-inner">
+    <div class="brand-title" style="font-size:24px; letter-spacing:-0.5px;">
+      Boarding Verification System
+    </div>
+  </div>
+
+  <!-- 用户信息 -->
+  <div class="welcome-info" id="welcomeInfo">
+    <span>Welcome, <span id="usernameDisplay">Staff</span></span>
+    <a href="/logout" class="logout-btn">Logout</a>
+  </div>
+</header>
+
+<div class="page-container">
+  <h1 class="page-title" style="font-size:48px; margin:20px 0 10px;">
+    Boarding Verification
+  </h1>
+  <p class="page-subtitle" style="margin-bottom: 50px;">
+    Scan boarding passes and manage flight boarding status
+  </p>
+
+  <div class="boarding-container">
+
+    <!-- 左侧：扫描器 -->
+    <div class="apple-card scanner-card">
+      <h2 style="font-size:32px; font-weight:700; text-align:center; margin-bottom:30px;">
+        Boarding Pass Scanner
+      </h2>
+
+      <input
+        type="text"
+        id="barcodeInput"
+        class="barcode-input"
+        placeholder="SCAN OR ENTER BARCODE..."
+        autofocus
+      >
+
+      <button onclick="verifyBoarding()" class="verify-btn">
+        VERIFY BOARDING
+      </button>
+
+      <div id="result" class="result-container"></div>
+    </div>
+
+    <!-- 右侧：航班状态 -->
+    <div class="apple-card flights-card">
+      <h2 style="font-size:32px; font-weight:700; text-align:center; margin-bottom:30px;">
+        Current Flight Status
+      </h2>
+
+      <div id="flights"></div>
+
+      <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #f0f0f0;">
+        <h3 style="font-size:20px; font-weight:600; margin-bottom:15px;">
+          Test Barcodes:
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+          <div style="background: #f5f5f7; padding: 12px; border-radius: 10px;">
+            <div style="font-weight:600;">BP10001</div>
+            <div style="font-size:13px; color:#666;">CHAN Tai Man</div>
+          </div>
+          <div style="background: #f5f5f7; padding: 12px; border-radius: 10px;">
+            <div style="font-weight:600;">BP10002</div>
+            <div style="font-size:13px; color:#666;">LI Wei</div>
+          </div>
+          <div style="background: #f5f5f7; padding: 12px; border-radius: 10px;">
+            <div style="font-weight:600;">BP10003</div>
+            <div style="font-size:13px; color:#666;">WONG Siu Ming</div>
+          </div>
+          <div style="background: #f5f5f7; padding: 12px; border-radius: 10px;">
+            <div style="font-weight:600;">BP10004</div>
+            <div style="font-size:13px; color:#666;">Alice Chan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// 检查登录状态并显示用户名
+async function checkAuth() {
+  try {
+    const response = await fetch('/api/check_auth');
+    if (response.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+
+    const data = await response.json();
+    if (data.authenticated && data.username) {
+      document.getElementById('usernameDisplay').textContent =
+        data.username.charAt(0).toUpperCase() + data.username.slice(1);
+    }
+  } catch (error) {
+    console.error('Auth check failed:', error);
+  }
+}
+
+// 登机验证
+async function verifyBoarding() {
+  const barcodeInput = document.getElementById('barcodeInput');
+  const barcode = barcodeInput.value.trim();
+  const resultDiv = document.getElementById('result');
+
+  if (!barcode) {
+    resultDiv.innerHTML = '<div style="text-align:center; padding:40px; color:#666;">请输入条形码</div>';
+    resultDiv.className = 'result-container result-error';
+    resultDiv.style.display = 'block';
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/boarding/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ barcodeData: barcode })
+    });
+
+    const data = await response.json();
+    resultDiv.style.display = 'block';
+
+    if (data.canBoard) {
+      // 登机成功
+      resultDiv.className = 'result-container result-success';
+      resultDiv.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:60px; font-weight:800; margin-bottom:20px;">✈️</div>
+          <div style="font-size:32px; font-weight:700; margin-bottom:15px; color:#007c00;">
+            WELCOME ABOARD!
+          </div>
+          <hr style="border:none; height:2px; background:#007c00; margin:20px 0;">
+          <div style="font-size:28px; font-weight:600; margin:15px 0;">
+            ${data.passengerName}
+          </div>
+          <div style="font-size:20px; margin:10px 0;">
+            Flight <b>${data.flightId}</b> • Seat <b>${data.seatNumber}</b>
+          </div>
+          <div style="font-size:18px; color:#555; margin:10px 0;">
+            ${data.flightInfo?.route || '未知航线'} • Gate ${data.flightInfo?.gate || '待分配'}
+          </div>
+          <div style="margin-top:25px; font-size:16px; color:#007c00;">
+            Boarded at ${data.boardingTime || new Date().toLocaleTimeString()}
+          </div>
+        </div>
+      `;
+    } else {
+      // 登机被拒绝
+      resultDiv.className = 'result-container result-error';
+      resultDiv.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:48px; font-weight:800; margin-bottom:20px; color:#d70015;">
+            BOARDING DENIED
+          </div>
+          <hr style="border:none; height:2px; background:#d70015; margin:20px 0;">
+          <div style="font-size:24px; font-weight:600; margin:15px 0; color:#d70015;">
+            ${data.message || '无法登机'}
+          </div>
+          <div style="font-size:18px; margin:15px 0;">
+            Passenger: <b>${data.passengerName}</b>
+          </div>
+          <div style="font-size:16px; margin:10px 0; color:#555;">
+            Flight ${data.flightId} • Seat ${data.seatNumber}
+          </div>
+          <div style="margin-top:30px; display: flex; justify-content: center; gap: 15px;">
+            <div style="background: ${data.checkInStatus ? '#e6f7e6' : '#ffeaea'}; padding: 10px 20px; border-radius: 10px;">
+              <div style="font-size:14px;">值机</div>
+              <div style="font-weight:600; color:${data.checkInStatus ? '#007c00' : '#d70015'}">
+                ${data.checkInStatus ? '✓' : '✗'}
+              </div>
+            </div>
+            <div style="background: ${data.securityStatus ? '#e6f7e6' : '#ffeaea'}; padding: 10px 20px; border-radius: 10px;">
+              <div style="font-size:14px;">安检</div>
+              <div style="font-weight:600; color:${data.securityStatus ? '#007c00' : '#d70015'}">
+                ${data.securityStatus ? '✓' : '✗'}
+              </div>
+            </div>
+            <div style="background: ${data.alreadyBoarded ? '#ffeaea' : '#e6f7e6'}; padding: 10px 20px; border-radius: 10px;">
+              <div style="font-size:14px;">登机</div>
+              <div style="font-weight:600; color:${data.alreadyBoarded ? '#d70015' : '#007c00'}">
+                ${data.alreadyBoarded ? '✓' : '✗'}
+              </div>
+            </div>
+          </div>
+          <button onclick="manualOverride('${barcode}')" class="manual-override-btn">
+            MANUAL OVERRIDE (STAFF)
+          </button>
+        </div>
+      `;
+    }
+
+    // 清空输入框并重新聚焦
+    barcodeInput.value = '';
+    barcodeInput.focus();
+
+    // 刷新航班状态
+    loadFlights();
+
+  } catch (error) {
+    console.error('验证错误:', error);
+    resultDiv.innerHTML = '<div style="text-align:center; padding:40px; color:#d70015;">系统错误，请重试</div>';
+    resultDiv.className = 'result-container result-error';
+    resultDiv.style.display = 'block';
+  }
+}
+
+// 手动覆盖
+async function manualOverride(barcode) {
+  if (!confirm("确定要手动允许登机吗？此操作需要记录原因。")) return;
+
+  const reason = prompt("请输入手动登机原因:", "工作人员手动批准");
+  if (!reason) return;
+
+  try {
+    const response = await fetch('/api/boarding/manual-override', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        barcodeData: barcode,
+        reason: reason
+      })
+    });
+
+    if (response.ok) {
+      alert("手动登机成功！");
+      // 重新验证以显示成功信息
+      document.getElementById('barcodeInput').value = barcode;
+      verifyBoarding();
+    } else {
+      alert("手动登机失败");
+    }
+  } catch (error) {
+    console.error('手动覆盖错误:', error);
+    alert("系统错误");
+  }
+}
+
+// 加载航班状态
+async function loadFlights() {
+  try {
+    const response = await fetch('/api/boarding/flights');
+    if (!response.ok) throw new Error('Network error');
+
+    const flights = await response.json();
+    const container = document.getElementById('flights');
+
+    if (flights.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:#666; padding:40px;">暂无航班数据</div>';
+      return;
+    }
+
+    container.innerHTML = flights.map(flight => `
+      <div class="flight-item">
+        <div class="flight-header">
+          <div class="flight-id">${flight.flight_id}</div>
+          <div class="flight-status">${flight.gate_number}</div>
+        </div>
+        <div style="font-size:20px; font-weight:600; margin-bottom:8px;">
+          ${flight.airline}
+        </div>
+        <div style="color:#555; margin-bottom:10px;">
+          ${flight.route}<br>
+          <span style="font-size:15px; color:#888;">Departure: ${flight.departure_time}</span>
+        </div>
+
+        <div class="boarding-stats">
+          <div class="stat-item">
+            <div class="stat-number">${flight.boarded_count}</div>
+            <div class="stat-label">已登机</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">${flight.security_cleared_count}</div>
+            <div class="stat-label">已安检</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">${flight.checked_in_count}</div>
+            <div class="stat-label">已值机</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">${flight.total_passengers}</div>
+            <div class="stat-label">总乘客</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (error) {
+    console.error("加载航班状态失败:", error);
+    document.getElementById('flights').innerHTML =
+      '<div style="color:#d70015; padding:20px; text-align:center;">加载航班状态失败</div>';
+  }
+}
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+  checkAuth();
+  loadFlights();
+
+  // 设置自动刷新
+  setInterval(loadFlights, 5000);
+
+  // 输入框回车键支持
+  document.getElementById('barcodeInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      verifyBoarding();
+    }
+  });
+});
+</script>
+
+</body>
+</html>

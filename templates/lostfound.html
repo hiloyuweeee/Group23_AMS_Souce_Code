@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found • Airport System</title>
+  <link rel="stylesheet" href="/static/ams_unity.css">
+</head>
+<body>
+
+<!-- 纯黑顶部导航，与首页/flight完全统一 -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="home-btn">Home</a>
+    <div class="brand-title" style="font-size:26px; letter-spacing:-0.6px; font-weight:700;">
+      Lost & Found
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <h1 class="page-title">Lost & Found Dashboard</h1>
+  <p class="page-subtitle">Automatic matching • Real-time synchronization • Staff only</p>
+
+  <!-- 系统消息 -->
+  <div id="message" class="message-panel" style="margin-bottom:32px; text-align:center; font-size:18px;"></div>
+
+  <!-- 两个录入表单（并排，精简版） -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:50px; margin-bottom:80px;">
+
+    <!-- LOST -->
+    <div class="apple-card" style="padding:40px;">
+      <h3 style="font-size:26px; font-weight:700; text-align:center; margin-bottom:24px;">
+        Passenger Reports Lost Item
+      </h3>
+      <input id="lost_desc" type="text" class="form-control" placeholder="Description (e.g. Black wallet with silver logo)" style="margin-bottom:16px;">
+      <input id="lost_loc" type="text" class="form-control" placeholder="Location (e.g. Terminal 1 Gate A12)" style="margin-bottom:16px;">
+      <input id="lost_dt" type="datetime-local" class="form-control" style="margin-bottom:16px;">
+      <input id="lost_name" type="text" class="form-control" placeholder="Passenger Name" style="margin-bottom:16px;">
+      <input id="lost_phone" type="text" class="form-control" placeholder="Contact Phone" style="margin-bottom:24px;">
+      <button class="modal-btn" onclick="reportLost()" style="width:100%; padding:16px; font-size:18px;">
+        Submit Lost Report
+      </button>
+    </div>
+
+    <!-- FOUND -->
+    <div class="apple-card" style="padding:40px;">
+      <h3 style="font-size:26px; font-weight:700; text-align:center; margin-bottom:24px;">
+        Staff Reports Found Item
+      </h3>
+      <input id="found_desc" type="text" class="form-control" placeholder="Description" style="margin-bottom:16px;">
+      <input id="found_loc" type="text" class="form-control" placeholder="Found Location" style="margin-bottom:16px;">
+      <input id="found_dt" type="datetime-local" class="form-control" style="margin-bottom:16px;">
+      <input id="found_name" type="text" class="form-control" placeholder="Staff Name" style="margin-bottom:16px;">
+      <input id="found_phone" type="text" class="form-control" placeholder="Contact Phone" style="margin-bottom:24px;">
+      <button class="modal-btn" style="width:100%; padding:16px; font-size:18px; background:#16a34a;">
+        Submit Found Report
+      </button>
+    </div>
+  </div>
+
+  <!-- 记录表格 -->
+  <div class="apple-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+      <h2 style="font-size:32px; font-weight:700;">Stored Records</h2>
+      <button class="modal-btn" onclick="reloadFromServer()" style="padding:12px 24px; font-size:16px;">
+        Reload
+      </button>
+    </div>
+
+    <div style="margin-bottom:24px; display:flex; gap:16px; flex-wrap:wrap;">
+      <input type="text" id="search_text" placeholder="Search description / location" oninput="onSearchChange()"
+             style="flex:1; min-width:280px; padding:14px; border-radius:12px; border:2px solid #ddd; font-size:17px;">
+      <select id="sort_by" onchange="onSortChange()"
+              style="padding:14px; border-radius:12px; border:2px solid #ddd; font-size:17px;">
+        <option value="ID">Sort by ID</option>
+        <option value="DATE">Sort by Date & Time</option>
+        <option value="TYPE">Sort by Type</option>
+        <option value="STATUS">Sort by Status</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="recordTable" class="records-table" style="font-size:17px;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Location</th>
+            <th>Date & Time</th>
+            <th>Status</th>
+            <th>Linked ID</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/final.js"></script>
+</body>
+</html>
